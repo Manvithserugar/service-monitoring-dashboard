@@ -3,7 +3,7 @@
 - Use a flat FastAPI package split into API routes, settings, schemas, services, and data access so later analytics can grow without a framework layer.
 - Keep `backend/data/service-usage.json` as the read-only source file; configure its location through `DASHBOARD_DATA_FILE`.
 - Validate each raw row independently with strict Pydantic schemas; keep flagged rows traceable while exposing explicit analytics and cost validity flags.
-- Correct the Oct 19 suspected service label only when its date slot is missing and all candidate metrics fit the target's historical ranges while falling outside the labelled service's ranges.
+- Correct the Oct 19 suspected service label only when its date slot is missing, all three metrics fit the target's historical ranges and fall outside the labelled service's ranges, and the region matches target history.
 - Apply service and inclusive date filters once to analytics-eligible records so KPIs, breakdown, and daily series share the same scope; calculate error rates from aggregate errors and requests.
 - Label latency summaries as means of available daily or per-service p95 values, never as aggregate p95 measurements.
 - Latency alerts compare the last five service data days with the preceding fourteen, skip null p95 values, and require four recent values above the baseline mean.

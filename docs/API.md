@@ -99,4 +99,4 @@ Start the API from `backend/`:
 uv run uvicorn app.main:app --reload
 ```
 
-Open `backend/dashboard_bruno/` as a collection in Bruno and select the `local` environment, which sets `baseUrl` to `http://localhost:8000`. Run requests individually; their assertions check successful response fields and the common `422` error envelope.
+Open `backend/dashboard_bruno/` as a collection in Bruno and select the `local` environment, which sets `baseUrl` to `http://localhost:8000`. The collection has eight usage requests covering unfiltered, service-filtered, date-filtered, empty-result, and invalid-query cases. Their assertions check response fields and the common `422` error envelope.

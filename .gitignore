@@ -1,0 +1,15 @@
+# Python environments and generated files
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node and Next.js build artifacts
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Local environment files; keep the documented templates
+.env*
+!.env.example
