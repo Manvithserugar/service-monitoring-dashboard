@@ -7,6 +7,9 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Info } from "lucide-react";
 import { getUsage } from "@/lib/api";
 import type { ServiceBreakdownRow, UsageResponse } from "@/lib/api-types";
 import { formatCurrency, formatDateRange, formatLatency, formatNumber, formatPercent } from "@/lib/formatters";
+import { DataQualityPanel } from "@/components/data-quality-panel";
+import { InsightsPanel } from "@/components/insights-panel";
+import { TrendCharts } from "@/components/trend-charts";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -252,18 +255,6 @@ function ServiceTable({
   );
 }
 
-function PlaceholderSection({ title, description }: { title: string; description: string }) {
-  return (
-    <section className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-5 py-6 sm:px-6">
-      <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-      <p className="mt-1 text-sm text-slate-500">{description}</p>
-      <div className="mt-5 flex h-16 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400">
-        {title} will be built in the next stage
-      </div>
-    </section>
-  );
-}
-
 export function UsageDashboard() {
   const router = useRouter();
   const pathname = usePathname();
@@ -379,27 +370,23 @@ export function UsageDashboard() {
             <KpiCard label="Total cost (USD)" value={formatCurrency(data.kpis.total_cost_usd)} />
           </section>
 
+          <InsightsPanel insights={data.insights} onSelectService={changeService} />
+          <TrendCharts
+            points={data.time_series}
+            insights={data.insights}
+            service={data.filters.service}
+          />
+
           {isEmpty ? (
-            <section className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white px-6 py-8 text-center shadow-sm">
+              <h2 className="text-base font-semibold text-slate-900">Service breakdown</h2>
               <p className="text-base font-medium text-slate-800">No data for this selection</p>
-              <p className="mt-1 text-sm text-slate-500">
-                Try another service or date range.
-              </p>
             </section>
           ) : (
             <ServiceTable rows={data.service_breakdown} selectedService={service} />
           )}
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <PlaceholderSection
-              title="Trends"
-              description="Request volume, error rate, and latency trends."
-            />
-            <PlaceholderSection
-              title="Insights"
-              description="Operational signals for the selected data."
-            />
-          </div>
+          <DataQualityPanel report={data.data_quality} />
         </>
       )}
     </main>

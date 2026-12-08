@@ -15,4 +15,6 @@
 - Keep FastAPI and httpx on compatible minor ranges so the required FastAPI `TestClient` remains usable with the project's supported dependencies.
 - Frontend service selection lives in the URL query string and the usage client forwards optional dates, keeping shared views stable as date controls are added.
 - Frontend renders API-provided calculations and status unchanged; nullable metrics display an em dash, and the table labels p95 means explicitly.
+- Trend metrics use separate charts and axes, preserve nulls as gaps, and shade latency/error insight windows only for a selected service.
+- Place insights before trends and the service table, with dataset-wide quality details in a collapsed section at the end.
 
