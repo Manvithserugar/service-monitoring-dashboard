@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -24,6 +25,7 @@ class ServiceBreakdownRow(BaseModel):
     )
     total_cost_usd: float
     days_with_data: int
+    status: Literal["healthy", "warning", "critical"] = "healthy"
 
 
 class TimeSeriesPoint(BaseModel):
