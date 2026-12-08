@@ -17,4 +17,6 @@
 - Frontend renders API-provided calculations and status unchanged; nullable metrics display an em dash, and the table labels p95 means explicitly.
 - Trend metrics use separate charts and axes, preserve nulls as gaps, and shade latency/error insight windows only for a selected service.
 - Place insights before trends and the service table, with dataset-wide quality details in a collapsed section at the end.
+- Build the frontend as a Next standalone image and compile with webpack; inline the browser-facing API host URL at build time while keeping runtime images limited to required artifacts.
+- Build backend dependencies from `uv.lock` without the development group, then copy only the venv, app code, and read-only source data into a non-root runtime image.
 
