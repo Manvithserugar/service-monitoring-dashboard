@@ -13,4 +13,6 @@
 - Load and validate the JSON source once through a cached FastAPI dependency, which tests can override without touching the loader.
 - Normalize every query validation failure to one `invalid_request` 422 envelope with parameter-specific details; keep response assembly in a usage service, outside the route.
 - Keep FastAPI and httpx on compatible minor ranges so the required FastAPI `TestClient` remains usable with the project's supported dependencies.
+- Frontend service selection lives in the URL query string and the usage client forwards optional dates, keeping shared views stable as date controls are added.
+- Frontend renders API-provided calculations and status unchanged; nullable metrics display an em dash, and the table labels p95 means explicitly.
 

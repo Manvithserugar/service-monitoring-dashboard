@@ -13,6 +13,11 @@ config:
         username: ""
         password: ""
       bypassProxy: ""
+
+request:
+  variables:
+    - name: baseUrl
+      value: localhost:8000
 bundled: false
 extensions:
   bruno:
