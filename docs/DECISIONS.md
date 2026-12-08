@@ -15,6 +15,9 @@
 - Keep FastAPI and httpx on compatible minor ranges so the required FastAPI `TestClient` remains usable with the project's supported dependencies.
 - Frontend service selection lives in the URL query string and the usage client forwards optional dates, keeping shared views stable as date controls are added.
 - Frontend renders API-provided calculations and status unchanged; nullable metrics display an em dash, and the table labels p95 means explicitly.
+- Keep frontend dates as validated `YYYY-MM-DD` strings; ignore invalid or out-of-range URL dates with a visible notice instead of parsing date-only strings through JavaScript `Date`.
+- Compute 7-day and 14-day presets inclusively from the dataset's end date and clamp them to its start; URL query state preserves shared filtered views.
+- Trend insights retain the backend's 5 recent / 14 baseline day history requirement, so short filtered ranges can legitimately return no insights.
 - Trend metrics use separate charts and axes, preserve nulls as gaps, and shade latency/error insight windows only for a selected service.
 - Place insights before trends and the service table, with dataset-wide quality details in a collapsed section at the end.
 - Build the frontend as a Next standalone image and compile with webpack; inline the browser-facing API host URL at build time while keeping runtime images limited to required artifacts.

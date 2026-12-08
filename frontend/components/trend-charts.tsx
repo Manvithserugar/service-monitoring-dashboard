@@ -27,12 +27,9 @@ type TrendChartProps = {
 };
 
 function compactDate(value: string): string {
-  const date = new Date(`${value}T00:00:00Z`);
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  const [, month, day] = value.split("-");
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${months[Number(month) - 1] ?? ""} ${Number(day)}`;
 }
 
 function formattedValue(value: number, metric: Metric): string {
@@ -53,6 +50,14 @@ function formattedTick(value: number, metric: Metric): string {
 
 function TrendChart({ title, subtitle, points, metric, unit, insights }: TrendChartProps) {
   const hasValues = points.some((point) => point[metric] !== null);
+  const firstDate = points[0]?.date;
+  const lastDate = points[points.length - 1]?.date;
+  const visibleInsights = insights.flatMap((insight) => {
+    if (!firstDate || !lastDate || !insight.window_start || !insight.window_end) return [];
+    if (insight.window_end < firstDate || insight.window_start > lastDate) return [];
+    return [{ insight, start: insight.window_start < firstDate ? firstDate : insight.window_start,
+      end: insight.window_end > lastDate ? lastDate : insight.window_end }];
+  });
 
   return (
     <Card>
@@ -76,7 +81,8 @@ function TrendChart({ title, subtitle, points, metric, unit, insights }: TrendCh
                   tick={{ fill: "#64748b", fontSize: 11 }}
                   tickLine={false}
                   axisLine={{ stroke: "#cbd5e1" }}
-                  minTickGap={14}
+                  minTickGap={points.length <= 7 ? 0 : 14}
+                  interval={points.length <= 7 ? 0 : "preserveStartEnd"}
                   padding={{ left: 4, right: 22 }}
                 />
                 <YAxis
@@ -97,11 +103,11 @@ function TrendChart({ title, subtitle, points, metric, unit, insights }: TrendCh
                     fontSize: 12,
                   }}
                 />
-                {insights.map((insight) => (
+                {visibleInsights.map(({ insight, start, end }) => (
                   <ReferenceArea
                     key={insight.id}
-                    x1={insight.window_start}
-                    x2={insight.window_end}
+                    x1={start}
+                    x2={end}
                     fill="#cbd5e1"
                     fillOpacity={0.45}
                     strokeOpacity={0}

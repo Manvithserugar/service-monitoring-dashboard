@@ -195,6 +195,34 @@ def test_valid_empty_result_returns_zero_null_kpis_and_empty_lists(client: TestC
     assert body["insights"] == []
 
 
+@pytest.mark.parametrize(
+    ("start_date", "end_date", "available_dates"),
+    [
+        ("2026-09-29", "2026-10-02", ["2026-10-01", "2026-10-02"]),
+        ("2026-10-29", "2026-11-02", ["2026-10-29", "2026-10-30"]),
+    ],
+)
+def test_partly_outside_date_ranges_return_only_available_dates(
+    client: TestClient,
+    start_date: str,
+    end_date: str,
+    available_dates: list[str],
+) -> None:
+    response = client.get(
+        "/api/usage",
+        params={"start_date": start_date, "end_date": end_date},
+    )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["filters"] == {
+        "service": None,
+        "start_date": start_date,
+        "end_date": end_date,
+    }
+    assert [point["date"] for point in body["time_series"]] == available_dates
+
+
 def test_response_kpis_equal_breakdown_totals_and_services_always_list_all_eight(
     client: TestClient,
 ) -> None:

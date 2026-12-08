@@ -27,18 +27,12 @@ export function formatLatency(value: number | null | undefined): string {
 }
 
 function formatDate(value: string): { month: string; day: string; year: string } {
-  const date = new Date(`${value}T00:00:00Z`);
-  const parts = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).formatToParts(date);
-
+  const [year = "", month = "", day = ""] = value.split("-");
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return {
-    month: parts.find((part) => part.type === "month")?.value ?? "",
-    day: parts.find((part) => part.type === "day")?.value ?? "",
-    year: parts.find((part) => part.type === "year")?.value ?? "",
+    month: monthNames[Number(month) - 1] ?? "",
+    day: String(Number(day)),
+    year,
   };
 }
 

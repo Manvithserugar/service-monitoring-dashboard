@@ -9,9 +9,10 @@ import { Card, CardContent } from "@/components/ui/card";
 type InsightsPanelProps = {
   insights: OperationalInsight[];
   onSelectService: (service: string) => void;
+  dateRangeActive: boolean;
 };
 
-export function InsightsPanel({ insights, onSelectService }: InsightsPanelProps) {
+export function InsightsPanel({ insights, onSelectService, dateRangeActive }: InsightsPanelProps) {
   return (
     <section aria-labelledby="insights-heading" className="space-y-3">
       <div>
@@ -28,7 +29,9 @@ export function InsightsPanel({ insights, onSelectService }: InsightsPanelProps)
               No unusual trends detected for this selection.
             </p>
             <p className="mt-1 text-sm text-slate-500">
-              Trend rules compare the latest 5 days with the 14 days before, so they need enough history per service.
+              {dateRangeActive
+                ? "Trend rules compare the latest 5 days with the 14 days before, so they need enough history per service; short ranges can show no insights."
+                : "Trend rules compare the latest 5 days with the 14 days before, so they need enough history per service."}
             </p>
           </CardContent>
         </Card>

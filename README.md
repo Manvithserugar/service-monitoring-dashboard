@@ -47,8 +47,11 @@ From `frontend/`:
 ```bash
 npm run lint
 npx tsc --noEmit
+npm test
 npm run build
 ```
+
+`npm test` runs the Vitest unit tests for formatters and date/query helpers.
 
 ## Manual API testing with Bruno
 
@@ -75,13 +78,14 @@ See [docs/DECISIONS.md](docs/DECISIONS.md) for the decision log.
 
 - A health endpoint and a usage API with service and inclusive date filters, typed responses, and dataset-wide data-quality reporting.
 - Service filter, KPI cards, sortable service breakdown with status, three independent trend charts, and deterministic insights.
+- URL-backed start/end date controls with dataset-relative 7-day, 14-day, and full-range presets.
 - Collapsed data-quality summary showing corrections, issue counts, and missing service/date combinations.
 - Eight usage Bruno requests and a local environment for manual API requests.
 
 ## What I would do next with more time
 
-- Add date-range controls to the frontend and previous-period comparisons.
+- Add previous-period comparisons.
 - Add region filtering and a human-approval flow for newly detected candidate mislabels.
-- Add focused frontend tests and CI checks.
+- Add CI checks.
 
 See the [API contract](docs/API.md) for endpoint parameters, response fields, and error behavior.

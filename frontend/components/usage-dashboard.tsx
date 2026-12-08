@@ -6,9 +6,11 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Info } from "lucide-react";
 
 import { getUsage } from "@/lib/api";
 import type { ServiceBreakdownRow, UsageResponse } from "@/lib/api-types";
+import { parseUsageQuery, serializeUsageQuery, validateDateRange, type UsageQuery } from "@/lib/date-query";
 import { formatCurrency, formatDateRange, formatLatency, formatNumber, formatPercent } from "@/lib/formatters";
 import { DataQualityPanel } from "@/components/data-quality-panel";
 import { InsightsPanel } from "@/components/insights-panel";
+import { DateRangeFilter } from "@/components/date-range-filter";
 import { TrendCharts } from "@/components/trend-charts";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -259,9 +261,8 @@ export function UsageDashboard() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const service = searchParams.get("service") || null;
-  const startDate = searchParams.get("start_date") || null;
-  const endDate = searchParams.get("end_date") || null;
+  const query = parseUsageQuery(searchParams.toString());
+  const { service, start_date: startDate, end_date: endDate } = query.filters;
 
   const [result, setResult] = useState<{
     key: string;
@@ -269,15 +270,28 @@ export function UsageDashboard() {
     errorMessage: string | null;
   } | null>(null);
   const [retryToken, setRetryToken] = useState(0);
-  const requestKey = JSON.stringify([service, startDate, endDate, retryToken]);
+  const [rangeNotice, setRangeNotice] = useState<{ key: string; message: string } | null>(null);
+  const filtersKey = JSON.stringify(query.filters);
+  const requestKey = JSON.stringify([filtersKey, retryToken]);
 
   useEffect(() => {
     const controller = new AbortController();
-    void getUsage(
-      { service, start_date: startDate, end_date: endDate },
-      controller.signal,
-    )
-      .then((data) => setResult({ key: requestKey, data, errorMessage: null }))
+    void getUsage({ service, start_date: startDate, end_date: endDate }, controller.signal)
+      .then((data) => {
+        const issue = validateDateRange(startDate, endDate, {
+          start: data.meta.data_start_date,
+          end: data.meta.data_end_date,
+        });
+        if (issue?.code === "out_of_bounds") {
+          const filters: UsageQuery = { service, start_date: null, end_date: null };
+          const nextKey = JSON.stringify(filters);
+          setRangeNotice({ key: nextKey, message: issue.message });
+          const queryString = serializeUsageQuery(filters);
+          router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+          return;
+        }
+        setResult({ key: requestKey, data, errorMessage: null });
+      })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setResult({
@@ -291,22 +305,24 @@ export function UsageDashboard() {
       });
 
     return () => controller.abort();
-  }, [endDate, requestKey, service, startDate]);
+  }, [endDate, pathname, requestKey, router, service, startDate]);
 
   const resultIsCurrent = result?.key === requestKey;
   const data = resultIsCurrent ? result.data : null;
   const errorMessage = resultIsCurrent ? result.errorMessage : null;
   const loading = !resultIsCurrent;
 
+  const changeFilters = (filters: UsageQuery) => {
+    const queryString = serializeUsageQuery(filters);
+    router.push(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
   const changeService = (value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === ALL_SERVICES_VALUE) {
-      params.delete("service");
-    } else {
-      params.set("service", value);
-    }
-    const query = params.toString();
-    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    changeFilters({ ...query.filters, service: value === ALL_SERVICES_VALUE ? null : value });
+  };
+
+  const changeDateRange = (range: { start_date: string | null; end_date: string | null }) => {
+    changeFilters({ ...query.filters, ...range });
   };
 
   const serviceOptions = data?.meta.all_services ?? [];
@@ -330,10 +346,11 @@ export function UsageDashboard() {
             {data ? ` · ${formatDateRange(data.meta.data_start_date, data.meta.data_end_date)}` : ""}
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:items-end">
-          <label htmlFor="service-filter" className="text-xs font-medium text-slate-600">
-            Service
-          </label>
+        <div className="flex flex-wrap items-start gap-4 sm:justify-end">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="service-filter" className="text-xs font-medium text-slate-600">
+              Service
+            </label>
           {serviceOptions.length > 0 ? (
             <Select
               value={service ?? ALL_SERVICES_VALUE}
@@ -355,8 +372,23 @@ export function UsageDashboard() {
           ) : (
             <Skeleton className="h-10 w-full sm:w-60" />
           )}
+          </div>
+          {data ? (
+            <DateRangeFilter
+              key={`${startDate ?? ""}:${endDate ?? ""}`}
+              value={{ start_date: startDate, end_date: endDate }}
+              bounds={{ start: data.meta.data_start_date, end: data.meta.data_end_date }}
+              onChange={changeDateRange}
+            />
+          ) : null}
         </div>
       </header>
+
+      {query.issue || (rangeNotice?.key === filtersKey ? rangeNotice : null) ? (
+        <p className="-mt-4 text-xs text-amber-800" role="status">
+          {query.issue?.message ?? rangeNotice?.message}
+        </p>
+      ) : null}
 
       {errorMessage ? (
         <ErrorPanel message={errorMessage} onRetry={() => setRetryToken((value) => value + 1)} />
@@ -370,7 +402,11 @@ export function UsageDashboard() {
             <KpiCard label="Total cost (USD)" value={formatCurrency(data.kpis.total_cost_usd)} />
           </section>
 
-          <InsightsPanel insights={data.insights} onSelectService={changeService} />
+          <InsightsPanel
+            insights={data.insights}
+            onSelectService={changeService}
+            dateRangeActive={data.filters.start_date !== null || data.filters.end_date !== null}
+          />
           <TrendCharts
             points={data.time_series}
             insights={data.insights}
