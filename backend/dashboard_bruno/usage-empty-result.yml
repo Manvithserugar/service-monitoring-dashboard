@@ -1,0 +1,33 @@
+info:
+  name: Usage - empty result
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/usage"
+  params:
+    - name: start_date
+      value: "2026-11-01"
+      type: query
+    - name: end_date
+      value: "2026-11-30"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("a valid empty range returns empty data", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.kpis.total_requests).to.equal(0);
+          expect(res.body.kpis.error_rate_percent).to.equal(null);
+          expect(res.body.time_series).to.be.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

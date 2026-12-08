@@ -1,0 +1,29 @@
+info:
+  name: Usage - unknown service
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/usage"
+  params:
+    - name: service
+      value: unknown-api
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("unknown service has a clear validation error", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.error.code).to.equal("invalid_request");
+          expect(res.body.error.details[0].message).to.contain("Valid services:");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

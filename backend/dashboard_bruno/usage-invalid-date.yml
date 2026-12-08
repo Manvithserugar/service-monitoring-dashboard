@@ -1,0 +1,29 @@
+info:
+  name: Usage - invalid date format
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/usage"
+  params:
+    - name: start_date
+      value: "not-a-date"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("invalid date format has the standard validation response", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.error.code).to.equal("invalid_request");
+          expect(res.body.error.details[0].parameter).to.equal("start_date");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

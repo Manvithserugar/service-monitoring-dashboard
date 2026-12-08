@@ -1,0 +1,31 @@
+info:
+  name: Usage - invalid date range
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/usage"
+  params:
+    - name: start_date
+      value: "2026-11-02"
+      type: query
+    - name: end_date
+      value: "2026-11-01"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("reversed date range has the standard validation response", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.error.code).to.equal("invalid_request");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -10,4 +10,7 @@
 - Error alerts use weighted window rates, a 0.1 percentage-point minimum rise, and at least 1,000 recent requests; severity is critical at three times baseline.
 - Volume alerts compare recent daily requests with the baseline median and group consecutive spike or drop days into one warning per direction.
 - Telemetry warnings combine null-p95 dates with filtered missing combinations; service status is the highest severity among that service's insights.
+- Load and validate the JSON source once through a cached FastAPI dependency, which tests can override without touching the loader.
+- Normalize every query validation failure to one `invalid_request` 422 envelope with parameter-specific details; keep response assembly in a usage service, outside the route.
+- Keep FastAPI and httpx on compatible minor ranges so the required FastAPI `TestClient` remains usable with the project's supported dependencies.
 

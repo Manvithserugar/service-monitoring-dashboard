@@ -1,0 +1,37 @@
+info:
+  name: Usage - search date range
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/usage"
+  params:
+    - name: service
+      value: search
+      type: query
+    - name: start_date
+      value: "2026-10-21"
+      type: query
+    - name: end_date
+      value: "2026-10-30"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("combined filters return the selected service and window", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.filters.service).to.equal("search");
+          expect(res.body.filters.start_date).to.equal("2026-10-21");
+          expect(res.body.filters.end_date).to.equal("2026-10-30");
+          expect(res.body.service_breakdown[0].service).to.equal("search");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
